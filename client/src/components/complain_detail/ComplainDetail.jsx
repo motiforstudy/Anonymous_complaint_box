@@ -2,10 +2,16 @@ import { useState } from "react";
 
 function ComplainDetail() {
 
-    const [complaint, setComplaint] = useState("");
+    const [message, setMessage] = useState("");
+    const [category, setCategory] = useState("food");
+    const [isGoodComplaint, setIsGoodComplaint] = useState(false)
 
     function handleChange(e) {
-        setComplaint(e.target.value);
+        setMessage(e.target.value);
+    }
+
+    function handleChangeOnCategory(e){
+        setCategory(e.target.value)
     }
 
     async function addComplaint() {
@@ -16,13 +22,12 @@ function ComplainDetail() {
                     "Content-Type": "application/json",
                     'Access-Control-Allow-Origin': '*',
                 },
-                body: JSON.stringify({complaint}),
+                body: JSON.stringify({ category, message})
             });
-            
-            const message = await res.json();
-            console.log(message);
+            setIsGoodComplaint(true)
+            const data = await res.json();
         } catch (error) {
-            console.log(error);
+            console.log("the problem is in post fetch", error);
         }
     }
 
@@ -30,16 +35,17 @@ function ComplainDetail() {
         <div>
             <h1>Send anonymous complaint</h1>
             <label htmlFor="category">Complaint category:</label>
-            <select name="category" id="category">
+            <select name="category" id="category" defaultValue="food" onChange={handleChangeOnCategory}>
                 <option value="food">food</option>
                 <option value="residence">residence</option>
                 <option value="reaching">reaching</option>
                 <option value="command">command</option>
             </select>
             <p>complaint content:</p>
-            <input type="text" value={complaint} placeholder='write your complaint:' onChange={handleChange} />
+            <input type="text" value={message} placeholder='write your complaint:' onChange={handleChange} />
             <br /> <br />
             <button onClick={addComplaint}>Send</button>
+            {isGoodComplaint && <p>the complaint send succesfully</p>}
         </div>
     )
 }

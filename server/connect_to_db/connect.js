@@ -2,7 +2,8 @@ import mongoose from 'mongoose';
 import 'dotenv/config';
 
 const URI = process.env.URL_TO_MONGO_DB;
-export async function connectMongo() {
+
+export default async function connectMongo() {
   try {
     await mongoose.connect(URI);
     console.log('Database is connected');

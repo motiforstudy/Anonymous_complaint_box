@@ -8,36 +8,39 @@ function Login() {
 
     function handleChange(e) {
         setPassword(e.target.value);
-        console.log(password);
     }
 
-    function goToComplainPage(){
-        navigate("/wrong_password")
-    }
+    async function goToComplainPage() {
+        try {
+            const res = await fetch("http://localhost:3000/password", {
+                method: "post",
+                headers: {
+                    "Content-Type": "application/json",
+                    'Access-Control-Allow-Origin': '*',
+                },
+                body: JSON.stringify({ password }),
+            });
 
-    // async function getAllData() {
-    //     try {
-    //         const res = await fetch("http://localhost:3000/post", {
-    //             method: "post",
-    //             headers: {
-    //                 "Content-Type": "application/json",
-    //                 'Access-Control-Allow-Origin': '*',
-    //             },
-    //             body: JSON.stringify({password}),
-    //         });
-            
-    //         const message = await res.json();
-    //         console.log(message);
-    //     } catch (error) {
-    //         console.log(error);
-    //     }
-    // }
+            const data = await res.json();
+            const { isGood, getToken } = data
+            console.log(isGood, getToken);
+
+            if (isGood) {
+                localStorage.setItem("token", getToken)
+                navigate("/compliant")
+            } else {
+                navigate("/wrong_password")
+            }
+        } catch (error) {
+            console.log("the problem is in post password", error);
+        }
+    }
 
     return (
         <div id="login">
             <h2>Admin only</h2>
             <label htmlFor="password">password: </label>
-            <input type="password" name='password' id='password' onChange={handleChange}/>
+            <input type="password" name='password' id='password' onChange={handleChange} />
             <br /><br />
             <button onClick={goToComplainPage}>enter to admin</button>
         </div>
